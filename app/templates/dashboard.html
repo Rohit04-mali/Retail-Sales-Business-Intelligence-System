@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Retail BI{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div><h2 class="page-title">Business Dashboard</h2><p class="text-secondary mb-0">A snapshot of retail business performance</p></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('main.analytics') }}">Explore analytics</a>
+</div>
+<div class="row g-3 mb-4">
+  {% for label, value, prefix in [
+    ("Revenue", metrics.revenue, ""),
+    ("Profit", metrics.profit, ""),
+    ("Profit Margin", metrics.margin, "%"),
+    ("Completed Orders", metrics.orders, ""),
+    ("Average Order Value", metrics.aov, ""),
+    ("Repeat Customer Rate", metrics.repeat_rate, "%")
+  ] %}
+  <div class="col-12 col-sm-6 col-xl-2">
+    <div class="kpi-card h-100"><div class="kpi-label">{{ label }}</div>
+      <div class="kpi-value">
+      {% if prefix == "%" %}{{ "%.1f"|format(value) }}%
+      {% elif label == "Completed Orders" %}{{ value }}
+      {% else %}{{ "%.2f"|format(value) }}{% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-12 col-xl-7"><div class="panel-card">
+    <h5>Sales by Category</h5><div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+  </div></div>
+  <div class="col-12 col-xl-5"><div class="panel-card">
+    <h5>Sales by Region</h5><div class="chart-wrap"><canvas id="regionChart"></canvas></div>
+  </div></div>
+  <div class="col-12"><div class="panel-card">
+    <h5>Low-stock products</h5>
+    {% if low_stock %}
+    <div class="table-responsive"><table class="table align-middle">
+      <thead><tr><th>Product</th><th>SKU</th><th>Store</th><th>Available stock</th><th>Reorder level</th></tr></thead>
+      <tbody>{% for item in low_stock %}<tr>
+        <td>{{ item.product.name }}</td><td>{{ item.product.sku }}</td>
+        <td>{{ item.store_id }}</td><td><span class="badge text-bg-warning">{{ item.quantity }}</span></td>
+        <td>{{ item.product.reorder_level }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="text-secondary mb-0">No low-stock products currently.</p>{% endif %}
+  </div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const categoryData = {{ category_data|tojson }};
+const regionData = {{ region_data|tojson }};
+new Chart(document.getElementById('categoryChart'), {
+  type: 'bar',
+  data: { labels: categoryData.map(x => x.label), datasets: [{label:'Revenue', data:categoryData.map(x => x.value), backgroundColor:'#3976d2', borderRadius:6}]},
+  options: {responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}
+});
+new Chart(document.getElementById('regionChart'), {
+  type: 'doughnut',
+  data: { labels: regionData.map(x => x.label), datasets: [{data:regionData.map(x => x.value), backgroundColor:['#3976d2','#22a06b','#e5a000','#d9534f','#8764c6']}]},
+  options: {responsive:true, maintainAspectRatio:false}
+});
+</script>
+{% endblock %}

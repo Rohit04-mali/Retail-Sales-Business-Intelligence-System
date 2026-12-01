@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Analytics & Reports | Retail BI{% endblock %}
+{% block content %}
+<h2 class="page-title">Analytics & Reports</h2>
+<p class="text-secondary">Explore product-category and store-region performance.</p>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Revenue</div><div class="kpi-value">{{ "%.2f"|format(metrics.revenue) }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Profit</div><div class="kpi-value">{{ "%.2f"|format(metrics.profit) }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Average Order Value</div><div class="kpi-value">{{ "%.2f"|format(metrics.aov) }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Repeat Customer Rate</div><div class="kpi-value">{{ "%.1f"|format(metrics.repeat_rate) }}%</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-lg-6"><div class="panel-card"><h5>Revenue by category</h5><div class="chart-wrap"><canvas id="cat"></canvas></div></div></div>
+  <div class="col-12 col-lg-6"><div class="panel-card"><h5>Revenue by region</h5><div class="chart-wrap"><canvas id="reg"></canvas></div></div></div>
+</div>
+<div class="panel-card mt-3">
+  <h5>Metric definitions</h5>
+  <ul class="mb-0">
+    <li><strong>Revenue:</strong> completed order line value after discounts.</li>
+    <li><strong>Profit:</strong> revenue less recorded product cost.</li>
+    <li><strong>Profit margin:</strong> profit divided by revenue, multiplied by 100.</li>
+    <li><strong>Average order value:</strong> revenue divided by completed order count.</li>
+    <li><strong>Repeat customer rate:</strong> customers with two or more completed orders divided by customers with at least one completed order.</li>
+  </ul>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const c={{ category_data|tojson }}, r={{ region_data|tojson }};
+new Chart(document.getElementById('cat'),{type:'bar',data:{labels:c.map(x=>x.label),datasets:[{label:'Revenue',data:c.map(x=>x.value),backgroundColor:'#3976d2'}]},options:{responsive:true,maintainAspectRatio:false}});
+new Chart(document.getElementById('reg'),{type:'bar',data:{labels:r.map(x=>x.label),datasets:[{label:'Revenue',data:r.map(x=>x.value),backgroundColor:'#22a06b'}]},options:{responsive:true,maintainAspectRatio:false}});
+</script>
+{% endblock %}

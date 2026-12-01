@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Sales & Customers | Retail BI{% endblock %}
+{% block content %}
+<h2 class="page-title">Sales & Customers</h2>
+<p class="text-secondary">Record a sale, review orders, or import a CSV file.</p>
+<div class="row g-3">
+  <div class="col-12 col-xl-4">
+    <div class="panel-card">
+      <h5 class="mb-3">Record a sale</h5>
+      {% if products %}
+      <form method="post">
+        <label class="form-label">Order number</label><input class="form-control mb-2" name="order_number" required>
+        <label class="form-label">Order date</label><input class="form-control mb-2" type="date" name="order_date" required>
+        <label class="form-label">Customer name</label><input class="form-control mb-2" name="customer_name" required>
+        <label class="form-label">Customer email (optional)</label><input class="form-control mb-2" type="email" name="customer_email">
+        <label class="form-label">Product</label><select class="form-select mb-2" name="product_id" required>
+          {% for p in products %}<option value="{{ p.id }}">{{ p.name }} — {{ p.sku }}</option>{% endfor %}
+        </select>
+        <label class="form-label">Quantity</label><input class="form-control mb-2" type="number" min="1" name="quantity" required>
+        <label class="form-label">Discount (%)</label><input class="form-control mb-3" type="number" min="0" max="100" step="0.01" name="discount_percent" value="0">
+        <button class="btn btn-primary w-100">Save sale</button>
+      </form>
+      {% else %}<p class="text-secondary">Add a product first in Products & Inventory.</p>{% endif %}
+    </div>
+    <div class="panel-card mt-3">
+      <h5>Import sales CSV</h5>
+      <form method="post" action="{{ url_for('main.import_csv') }}" enctype="multipart/form-data">
+        <input class="form-control mb-2" type="file" name="file" accept=".csv" required>
+        <button class="btn btn-outline-primary w-100">Validate and import CSV</button>
+      </form>
+      <small class="text-secondary d-block mt-2">See README.md for the required CSV columns.</small>
+    </div>
+  </div>
+  <div class="col-12 col-xl-8">
+    <div class="panel-card">
+      <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Recent orders</h5><input id="orderSearch" class="form-control w-auto" placeholder="Search orders..."></div>
+      <div class="table-responsive"><table class="table table-hover" id="ordersTable">
+        <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Store</th><th>Status</th><th>Lines</th></tr></thead>
+        <tbody>{% for order in orders %}<tr>
+          <td>{{ order.order_number }}</td><td>{{ order.order_date }}</td>
+          <td>{{ order.customer.name }}</td><td>{{ order.store.name }}</td>
+          <td>{{ order.status }}</td><td>{{ order.items|length }}</td>
+        </tr>{% else %}<tr><td colspan="6" class="text-secondary">No orders yet.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('orderSearch').addEventListener('input', function(){
+  const q=this.value.toLowerCase();
+  document.querySelectorAll('#ordersTable tbody tr').forEach(row=>{
+    row.style.display=row.innerText.toLowerCase().includes(q)?'':'none';
+  });
+});
+</script>
+{% endblock %}
